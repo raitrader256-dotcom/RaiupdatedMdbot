@@ -29,10 +29,12 @@ const { writeExif, imageToWebp, videoToWebp, writeExifImg, writeExifVid, addExif
 const { SESSION_DIR: RAI_SESSION_DIR, PAIRING_FILE: RAI_PAIRING_FILE } = require('./session-dir');
 const raiRoles = require('./roles');
 const raiBotMode = require('./botmode');
-const raiPro = require('./raipro');
-const raiFun = require('./raifun');
-const raiExtra = require('./raiextra');
-const raiCustom = require('./raicustom');
+// These modules are stored under their sigma* filenames in the repository.
+// Keep the local aliases used below while loading the files that actually exist.
+const raiPro = require('./sigmapro');
+const raiFun = require('./sigmafun');
+const raiExtra = require('./sigmaextra');
+const raiCustom = require('./sigmacustom');
 const { sendVoiceNote } = require('./voice-note');
 
 // ── Auto-react state (per paired number, persisted on the Volume) ──

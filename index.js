@@ -17,7 +17,8 @@ const pairState = require('./pair-state');
 const { SESSION_DIR, ensureSessionDir } = require('./session-dir');
 const { isSocketOpen } = require('./socket-state');
 const { isLiveLinked } = require('./pair-status');
-const raiReff = require('./raireff');
+// Referral implementation is stored in sigmareff.js.
+const raiReff = require('./sigmareff');
 
 const PORT = process.env.PORT || 8080;
 const PAIRING_DIR = SESSION_DIR;
