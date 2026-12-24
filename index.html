@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAI MD — Pair Code | Link Your WhatsApp Bot</title>
+<meta name="description" content="Link RAI MD to your WhatsApp number with an 8-digit pairing code. Sleek terminal pairing, auto-refreshing code, instant connect.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06080c;
+  --surface:rgba(14,18,26,.72);
+  --surface2:rgba(10,14,20,.55);
+  --line:rgba(255,255,255,.07);
+  --line2:rgba(255,255,255,.12);
+  --accent:#3b82f6;
+  --accent2:#8b5cf6;
+  --accent3:#06b6d4;
+  --text:#e8ecf4;
+  --dim:#7c8699;
+  --dim2:#4b5568;
+  --ok:#34d399;
+  --warn:#fbbf24;
+  --err:#f87171;
+  --glow:rgba(59,130,246,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',system-ui,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* ---------- ambient background ---------- */
+.bg-glow{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 0%,rgba(59,130,246,.10),transparent 60%),
+    radial-gradient(ellipse 60% 50% at 85% 15%,rgba(139,92,246,.09),transparent 55%),
+    radial-gradient(ellipse 70% 55% at 50% 100%,rgba(6,182,212,.07),transparent 60%);
+}
+.bg-grid{
+  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(ellipse 80% 70% at 50% 40%,#000 20%,transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 40%,#000 20%,transparent 75%);
+}
+/* ---------- boot screen ---------- */
+#boot{
+  position:fixed;inset:0;z-index:100;
+  background:#06080c;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+  transition:opacity .7s cubic-bezier(.4,0,.2,1),visibility .7s;
+}
+#boot.gone{opacity:0;visibility:hidden;pointer-events:none}
+.boot-mark{
+  font-family:'JetBrains Mono',monospace;font-weight:700;
+  font-size:clamp(1.8rem,6vw,3.2rem);letter-spacing:10px;
+  color:#fff;position:relative;
+}
+.boot-mark span{
+  background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.boot-mark::after{
+  content:'';position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);
+  width:0;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),var(--accent2),transparent);
+  animation:bootLine 2.4s cubic-bezier(.65,0,.35,1) forwards;
+}
+@keyframes bootLine{0%{width:0;opacity:0}40%{opacity:1}100%{width:140px;opacity:1}}
+.boot-track{
+  width:min(320px,70vw);height:3px;border-radius:99px;
+  background:rgba(255,255,255,.08);overflow:hidden;position:relative;
+}
+.boot-fill{
+  height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));
+  box-shadow:0 0 18px var(--glow);
+  transition:width .35s cubic-bezier(.4,0,.2,1);
+}
+.boot-status{
+  font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--dim);min-height:1.2em;font-family:'JetBrains Mono',monospace;
+}
+/* ---------- layout ---------- */
+.wrap{position:relative;z-index:5;max-width:1080px;margin:auto;padding:24px 20px 72px}
+/* ---------- nav ---------- */
+nav{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:6px 0 28px;flex-wrap:wrap;gap:12px;
+}
+.logo{
+  font-family:'JetBrains Mono',monospace;font-weight:700;
+  font-size:1.35rem;letter-spacing:5px;color:#fff;text-decoration:none;
+  display:flex;align-items:center;gap:10px;
+}
+.logo b{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.logo .dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 14px var(--accent);
+  animation:dotPulse 2.4s ease-in-out infinite;
+}
+@keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.82)}}
+.live{
+  display:flex;align-items:center;gap:9px;
+  font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--dim);border:1px solid var(--line);
+  padding:9px 16px;border-radius:99px;
+  background:var(--surface2);backdrop-filter:blur(12px);
+  font-family:'JetBrains Mono',monospace;
+}
+.live .pulse{
+  width:7px;height:7px;border-radius:50%;background:var(--ok);
+  box-shadow:0 0 10px var(--ok);
+  animation:livePulse 2s ease-in-out infinite;
+}
+@keyframes livePulse{0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}50%{box-shadow:0 0 0 7px rgba(52,211,153,0)}}
+/* ---------- hero ---------- */
+.hero{text-align:center;padding:24px 0 10px}
+.hero-title{
+  font-family:'JetBrains Mono',monospace;
+  font-weight:700;font-size:clamp(2.2rem,9vw,5rem);
+  letter-spacing:10px;line-height:1.05;color:#fff;
+  position:relative;display:inline-block;
+}
+.hero-title .md{
+  background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 26px rgba(99,102,241,.35));
+}
+.hero-title::after{
+  content:'';position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);
+  width:64px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),var(--accent2),transparent);
+}
+.hero-tag{
+  margin-top:26px;color:var(--dim);
+  letter-spacing:.28em;font-size:.7rem;text-transform:uppercase;
+  font-family:'JetBrains Mono',monospace;
+}
+#attitude{
+  margin:22px auto 0;max-width:620px;min-height:1.6em;
+  color:var(--dim);font-size:clamp(.85rem,2.4vw,1rem);
+  font-weight:300;line-height:1.6;
+}
+#attitude::after{content:'▍';margin-left:3px;color:var(--accent);animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+/* ---------- grid ---------- */
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:40px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+/* ---------- cards ---------- */
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:28px;
+  backdrop-filter:blur(16px);
+  box-shadow:0 0 0 1px rgba(0,0,0,.4),0 20px 50px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.04);
+  position:relative;overflow:hidden;
+  animation:rise .7s cubic-bezier(.4,0,.2,1) both;
+}
+.card:nth-child(2){animation-delay:.08s}
+.card:nth-child(3){animation-delay:.16s}
+.card:nth-child(4){animation-delay:.24s}
+.card:nth-child(5){animation-delay:.32s}
+.card:nth-child(6){animation-delay:.4s}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);
+}
+h2{
+  font-family:'JetBrains Mono',monospace;font-weight:600;
+  font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;
+  color:#fff;margin-bottom:8px;display:flex;align-items:center;gap:8px;
+}
+h2 .n{color:var(--accent);font-weight:400}
+.sub{color:var(--dim);font-size:.82rem;line-height:1.7;margin-bottom:22px;font-weight:300}
+.sub strong{color:var(--text);font-weight:500}
+/* ---------- input ---------- */
+label{
+  display:block;font-size:.66rem;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--dim);margin-bottom:2px;
+  font-family:'JetBrains Mono',monospace;
+}
+.inwrap{
+  display:flex;align-items:center;gap:10px;
+  margin:9px 0 16px;
+  border:1px solid var(--line2);border-radius:12px;
+  padding:0 16px;background:rgba(0,0,0,.35);
+  transition:.3s cubic-bezier(.4,0,.2,1);
+}
+.inwrap:focus-within{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(59,130,246,.14),0 0 28px rgba(59,130,246,.12);
+  background:rgba(0,0,0,.5);
+}
+.inwrap span{color:var(--accent);font-weight:600;font-family:'JetBrains Mono',monospace;font-size:.9rem}
+input{
+  flex:1;background:none;border:0;outline:0;color:#fff;
+  font:500 1.05rem 'JetBrains Mono',monospace;
+  letter-spacing:1.5px;padding:16px 0;min-width:0;
+}
+input::placeholder{color:var(--dim2)}
+/* ---------- buttons ---------- */
+.btn{
+  width:100%;border:0;cursor:pointer;border-radius:12px;
+  padding:16px;font:600 .82rem 'JetBrains Mono',monospace;
+  letter-spacing:.2em;text-transform:uppercase;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 4px 24px rgba(59,130,246,.3),inset 0 1px 0 rgba(255,255,255,.15);
+  transition:.3s cubic-bezier(.4,0,.2,1);
+  position:relative;overflow:hidden;
+}
+.btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);
+  transform:translateX(-100%);transition:.5s;
+}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 36px rgba(59,130,246,.45),inset 0 1px 0 rgba(255,255,255,.2)}
+.btn:hover:not(:disabled)::after{transform:translateX(100%)}
+.btn:active:not(:disabled){transform:translateY(0)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn .spin{
+  display:inline-block;width:14px;height:14px;
+  border:2px solid rgba(255,255,255,.3);border-top-color:#fff;
+  border-radius:50%;animation:rot .7s linear infinite;
+  vertical-align:-2px;margin-right:9px;
+}
+@keyframes rot{to{transform:rotate(360deg)}}
+/* ---------- status ---------- */
+#status{
+  display:none;margin-top:16px;padding:13px 16px;
+  border-radius:11px;font-size:.8rem;line-height:1.6;
+  border:1px solid;font-weight:400;
+}
+#status.show{display:block;animation:rise .4s both}
+#status.ok{color:var(--ok);border-color:rgba(52,211,153,.25);background:rgba(52,211,153,.06)}
+#status.err{color:var(--err);border-color:rgba(248,113,113,.25);background:rgba(248,113,113,.06)}
+#status.warn{color:var(--warn);border-color:rgba(251,191,36,.25);background:rgba(251,191,36,.06)}
+/* ---------- code boxes ---------- */
+#codeWrap{display:none;margin-top:24px;text-align:center}
+.codeboxes{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.cb{
+  width:50px;height:64px;display:grid;place-items:center;
+  font:700 1.75rem 'JetBrains Mono',monospace;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid var(--line2);border-radius:12px;
+  box-shadow:0 4px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
+  animation:pop .45s cubic-bezier(.34,1.56,.64,1) both;
+  position:relative;
+}
+.cb::after{
+  content:'';position:absolute;inset:0;border-radius:12px;
+  background:linear-gradient(135deg,rgba(59,130,246,.12),transparent 60%);
+  pointer-events:none;
+}
+.cb.dash{width:20px;border:0;background:none;box-shadow:none;color:var(--dim);font-size:1.2rem}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.75)}to{opacity:1;transform:none}}
+@media(max-width:540px){.cb{width:38px;height:52px;font-size:1.3rem}.cb.dash{width:14px}}
+.copybtn{
+  margin-top:18px;background:rgba(255,255,255,.04);
+  border:1px solid var(--line2);color:var(--text);
+  border-radius:99px;padding:10px 24px;
+  font:500 .74rem 'JetBrains Mono',monospace;letter-spacing:.16em;
+  cursor:pointer;transition:.25s;
+}
+.copybtn:hover{background:rgba(59,130,246,.12);border-color:var(--accent);box-shadow:0 0 20px rgba(59,130,246,.18)}
+.ttl{margin-top:16px;color:var(--dim);font-size:.74rem}
+.ttl b{color:var(--accent);font-weight:600}
+.ttlbar{
+  height:3px;background:rgba(255,255,255,.07);
+  border-radius:99px;margin:10px auto 0;max-width:340px;overflow:hidden;
+}
+#ttlFill{
+  height:100%;border-radius:99px;width:100%;
+  background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));
+  transition:width 1s linear;
+}
+/* ---------- terminal ---------- */
+.term{
+  background:rgba(0,0,0,.45);
+  border:1px solid var(--line);
+  border-radius:12px;padding:16px;
+  height:200px;overflow-y:auto;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.74rem;line-height:1.85;color:#94a3b8;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.12) transparent;
+}
+.term::-webkit-scrollbar{width:5px}
+.term::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:99px}
+.term .t{color:var(--dim2)}
+.term .hl{color:var(--accent);font-weight:600}
+/* ---------- steps ---------- */
+.steps{display:grid;gap:14px;margin-top:4px}
+.step{display:flex;gap:14px;align-items:flex-start;color:var(--dim);font-size:.85rem;line-height:1.65;font-weight:300}
+.step b{
+  min-width:30px;height:30px;display:grid;place-items:center;
+  border:1px solid var(--line2);color:var(--accent);
+  border-radius:9px;font-family:'JetBrains Mono',monospace;
+  font-size:.78rem;font-weight:600;
+  background:rgba(59,130,246,.07);
+  flex-shrink:0;
+}
+.step strong{color:var(--text);font-weight:500}
+/* ---------- servers ---------- */
+.servers{display:grid;gap:10px;margin-top:4px}
+.srv{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;border:1px solid var(--line);
+  border-radius:11px;padding:13px 16px;
+  background:rgba(0,0,0,.28);font-size:.8rem;
+  flex-wrap:wrap;transition:.25s;
+}
+.srv:hover{border-color:var(--line2);background:rgba(255,255,255,.03)}
+.srv .nm{color:var(--text);font-weight:500;letter-spacing:.5px}
+.srv .meta{color:var(--dim);font-size:.74rem;font-family:'JetBrains Mono',monospace}
+.badge{
+  color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  font-weight:600;font-size:.62rem;letter-spacing:.14em;
+  padding:5px 12px;border-radius:99px;
+  box-shadow:0 2px 12px rgba(59,130,246,.3);
+  text-transform:uppercase;
+}
+/* ---------- footer ---------- */
+footer{
+  text-align:center;margin-top:56px;color:var(--dim2);
+  font-size:.72rem;letter-spacing:.16em;line-height:2.2;
+  font-family:'JetBrains Mono',monospace;
+}
+footer b{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div class="bg-grid"></div>
+
+<!-- boot screen -->
+<div id="boot">
+  <div class="boot-mark">RAI <span>MD</span></div>
+  <div class="boot-track"><div class="boot-fill" id="bootFill"></div></div>
+  <div class="boot-status" id="bootTxt">initializing</div>
+</div>
+
+<div class="wrap">
+  <nav>
+    <a class="logo" href="#"><span class="dot"></span>RAI <b>MD</b></a>
+    <div class="live"><span class="pulse"></span><span id="liveTxt">SERVER LIVE</span></div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-title">RAI <span class="md">MD</span></div>
+    <div class="hero-tag">WhatsApp Pairing Terminal</div>
+    <div id="attitude"></div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2><span class="n">01</span> Get your pair code</h2>
+      <p class="sub">Enter the WhatsApp number you want to link — with country code, no <strong>+</strong> or spaces. Example: <strong>92300xxxxxxx</strong> for Pakistan.</p>
+      <label for="phone">WhatsApp Number</label>
+      <div class="inwrap"><span>&gt;_</span><input id="phone" type="tel" inputmode="numeric" placeholder="923001234567" autocomplete="tel"></div>
+      <button class="btn" id="go">Generate Pair Code</button>
+      <div id="status"></div>
+      <div id="codeWrap">
+        <div class="codeboxes" id="codeBoxes"></div>
+        <button class="copybtn" id="copyBtn">Copy Code</button>
+        <div class="ttl">Code auto-refreshes before expiry · fresh code in <b id="ttlNum">—</b>s · stay on this page</div>
+        <div class="ttlbar"><div id="ttlFill"></div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">02</span> Live terminal</h2>
+      <p class="sub">Real-time link status. Every line is the server talking.</p>
+      <div class="term" id="term"></div>
+      <h2 style="margin-top:26px"><span class="n">03</span> Our servers</h2>
+      <div class="servers" id="servers"><div class="srv"><span class="meta">Loading live servers…</span></div></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">04</span> After you get the code</h2>
+      <div class="steps">
+        <div class="step"><b>1</b><span>Open <strong>WhatsApp</strong> on your phone</span></div>
+        <div class="step"><b>2</b><span>Go to <strong>Settings → Linked Devices → Link a Device</strong></span></div>
+        <div class="step"><b>3</b><span>Tap <strong>"Link with phone number instead"</strong></span></div>
+        <div class="step"><b>4</b><span>Enter the code — the bot connects itself and greets you 🎉</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">05</span> Why RAI MD</h2>
+      <div class="steps">
+        <div class="step"><b>⚡</b><span><strong>Auto-refresh code</strong> — a fresh code arrives automatically before the old one expires.</span></div>
+        <div class="step"><b>🛡</b><span><strong>One socket, one code</strong> — duplicate connections never invalidate your code.</span></div>
+        <div class="step"><b>😎</b><span><strong>665 commands</strong> — .menu with loading animation, .allmenu, group admin, AI, downloads, stickers, anime, logos and games.</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">06</span> Join RAI channels</h2>
+      <p class="sub">Follow the official channels — updates, tools and announcements drop here first.</p>
+      <div class="servers">
+        <a class="srv" style="text-decoration:none" href="https://whatsapp.com/channel/0029Vb9Pxz2JUM2ddwDfpg3m" target="_blank" rel="noopener"><span class="nm">📢 Channel 1 — RAI Official</span><span class="badge">Join →</span></a>
+        <a class="srv" style="text-decoration:none" href="https://whatsapp.com/channel/0029Vb9Pxz2JUM2ddwDfpg3m" target="_blank" rel="noopener"><span class="nm">🏢 Channel 2 — RAI Agency</span><span class="badge">Join →</span></a>
+        <a class="srv" style="text-decoration:none" href="https://whatsapp.com/channel/0029Vb9Pxz2JUM2ddwDfpg3m" target="_blank" rel="noopener"><span class="nm">⚡ Channel 3 — RAI Updates</span><span class="badge">Join →</span></a>
+      </div>
+    </section>
+  </div>
+
+  <footer>RAI<b>MD</b> © <span id="yr"></span> · OWNER: YAWAR RAWI<br>SYSTEM ONLINE — ATTITUDE LOADED 😎</footer>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+// ========== subtle sound system (minimal, no hacker noise) ==========
+let AC=null;
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,d=.08,type='sine',g=.03,slide=0){
+  try{
+    const a=ac(),o=a.createOscillator(),v=a.createGain();
+    o.type=type;o.frequency.value=f;
+    if(slide)o.frequency.exponentialRampToValueAtTime(slide,a.currentTime+d);
+    v.gain.setValueAtTime(g,a.currentTime);
+    v.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);
+    o.connect(v).connect(a.destination);o.start();o.stop(a.currentTime+d);
+  }catch(e){}
+}
+function sfx(k){
+  if(k==='beep')tone(880,.06,'sine',.025);
+  else if(k==='key')tone(1400+Math.random()*400,.025,'sine',.01);
+  else if(k==='error'){tone(260,.15,'sine',.03,180)}
+  else if(k==='scan'){[440,660,880].forEach((f,i)=>setTimeout(()=>tone(f,.1,'sine',.02,f*1.3),i*110))}
+  else if(k==='success'){[660,880,1100].forEach((f,i)=>setTimeout(()=>tone(f,.12,'sine',.025),i*100))}
+  else if(k==='linked'){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.18,'sine',.03),i*130))}
+}
+document.addEventListener('pointerdown',()=>{ac()},{once:true});
+
+// ========== matrix rain → subtle particle grid ==========
+const cv=document.createElement('canvas');
+cv.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.18';
+document.body.appendChild(cv);
+const cx=cv.getContext('2d');let cols,drops;
+function sizeCv(){cv.width=innerWidth;cv.height=innerHeight;cols=Math.floor(cv.width/24);drops=Array(cols).fill(0).map(()=>Math.random()*40)}
+sizeCv();addEventListener('resize',sizeCv);
+const glyphs='01RAIMD';
+setInterval(()=>{
+  cx.fillStyle='rgba(6,8,12,.10)';cx.fillRect(0,0,cv.width,cv.height);
+  cx.font='14px "JetBrains Mono",monospace';
+  for(let i=0;i<cols;i++){
+    cx.fillStyle=Math.random()>.98?'rgba(139,92,246,.5)':'rgba(59,130,246,.22)';
+    cx.fillText(glyphs[Math.random()*glyphs.length|0],i*24,drops[i]*18);
+    if(drops[i]*18>cv.height&&Math.random()>.98)drops[i]=0;
+    drops[i]++;
+  }
+},70);
+
+// ========== boot sequence (smooth) ==========
+const bootLines=['initializing terminal','loading core modules','connecting RAI network','access granted'];
+let bp=0;
+const bootIv=setInterval(()=>{
+  bp+=Math.random()*18+8;
+  if(bp>=100){
+    bp=100;clearInterval(bootIv);
+    setTimeout(()=>document.getElementById('boot').classList.add('gone'),400);
+  }
+  document.getElementById('bootFill').style.width=bp+'%';
+  document.getElementById('bootTxt').textContent=bootLines[Math.min(bootLines.length-1,bp/26|0)];
+},280);
+
+// ========== attitude typewriter ==========
+const lines=[
+  '"Beta, aukat mein raho — RAI aa gaya hai." 🌝',
+  '"Dahshat aankhon mein honi chahiye." 🔥',
+  '"This is the Level of RAI." ⚡',
+  '"Hum system nahi todte, system humse darta hai." 😎',
+  '"Code expire? RAI ka code khud refresh hota hai." 💀'
+];
+let li=0,ci=0,del=false;
+const att=document.getElementById('attitude');
+(function type(){
+  const s=lines[li];att.textContent=s.slice(0,ci);
+  if(!del){ci++;if(ci>s.length){del=true;return setTimeout(type,2400)}}
+  else{ci--;if(ci===0){del=false;li=(li+1)%lines.length}}
+  setTimeout(type,del?22:48);
+})();
+
+// ========== terminal ==========
+const term=document.getElementById('term');
+function tlog(line,hl){
+  const d=document.createElement('div');
+  d.innerHTML='<span class="t">['+new Date().toLocaleTimeString('en-GB')+']</span> '+(hl?'<span class="hl"></span>':'');
+  if(hl)d.querySelector('.hl').textContent=line;
+  else d.append(document.createTextNode(line));
+  term.appendChild(d);term.scrollTop=term.scrollHeight;
+  while(term.children.length>60)term.firstChild.remove();
+}
+tlog('RAI MD terminal ready');
+tlog('waiting for target number…');
+
+// ========== servers ==========
+fetch('/api/servers').then(r=>r.json()).then(d=>{
+  document.getElementById('servers').innerHTML=d.servers.map(s=>
+    '<div class="srv"><span class="nm">🖥 '+s.name+'</span><span class="meta">'+s.region+' · paired: '+s.linked+' · online: '+(s.online??0)+' · pairing: '+s.pairing+'</span><span class="badge">Live</span></div>'
+  ).join('');
+}).catch(()=>{
+  document.getElementById('servers').innerHTML='<div class="srv"><span class="meta">server status unavailable</span></div>';
+});
+
+// ========== socket + pairing ==========
+const statusEl=document.getElementById('status'),go=document.getElementById('go'),phone=document.getElementById('phone');
+let currentCode='',ttlTimer=null;
+function setStatus(m,t){statusEl.textContent=m;statusEl.className='show '+t}
+
+const socket=io();
+socket.on('connect',()=>tlog('uplink established :: socket '+socket.id.slice(0,6),1));
+socket.on('disconnect',()=>tlog('uplink lost :: reconnecting…'));
+socket.on('pair-log',d=>tlog(typeof d==='string'?d:d.line));
+
+function showCode(code,expiresIn){
+  if(code&&!code.includes('-')&&code.length===8)code=code.slice(0,4)+'-'+code.slice(4);
+  currentCode=code;
+  const boxes=document.getElementById('codeBoxes');boxes.innerHTML='';
+  [...code].forEach((ch,i)=>{
+    const b=document.createElement('div');
+    b.className='cb'+(ch==='-'?' dash':'');b.textContent=ch;
+    b.style.animationDelay=(i*60)+'ms';boxes.appendChild(b);
+  });
+  document.getElementById('codeWrap').style.display='block';
+  go.disabled=false;go.innerHTML='Generate Pair Code';
+  setStatus('Code is live — enter it in WhatsApp now. A fresh code will arrive automatically before expiry.','ok');
+  sfx('success');
+  clearInterval(ttlTimer);
+  let left=expiresIn||150;const total=left;
+  const num=document.getElementById('ttlNum'),fill=document.getElementById('ttlFill');
+  const tick=()=>{num.textContent=Math.max(0,left);fill.style.width=Math.max(0,left/total*100)+'%';left--};
+  tick();ttlTimer=setInterval(tick,1000);
+}
+let myNumber='';
+socket.on('pairing-code',d=>{
+  if(d.number&&myNumber&&String(d.number).replace(/\D/g,'')!==myNumber)return;
+  const code=typeof d==='string'?d:d.code;
+  const exp=typeof d==='string'?150:d.expiresIn;
+  tlog('PAIR CODE :: '+code,1);
+  showCode(code,exp);
+});
+socket.on('pair-error',d=>{
+  const m=typeof d==='string'?d:d.message;
+  if(d&&d.number&&myNumber&&String(d.number).replace(/\D/g,'')!==myNumber)return;
+  go.disabled=false;go.innerHTML='Generate Pair Code';
+  setStatus(m,'err');tlog('ERROR :: '+m);
+});
+socket.on('connection-status',d=>{
+  if(!myNumber||String(d.number||'').replace(/\D/g,'')!==myNumber)return;
+  if(!d.connected){
+    go.disabled=false;go.innerHTML='Generate Pair Code';
+    setStatus('Not connected yet — tap Generate Pair Code and enter the code in WhatsApp Linked Devices.','err');
+    tlog('NOT CONNECTED :: +'+myNumber+' :: dobara pair karo');
+    return;
+  }
+  if(d.connected){
+    clearInterval(ttlTimer);
+    document.getElementById('codeBoxes').innerHTML='<div class="cb" style="width:auto;padding:0 26px">LINKED ✓</div>';
+    setStatus(d.alreadyLinked?'✅ Ye number server par pehle se linked aur online hai. WhatsApp Settings → Linked Devices mein check karo, aur .menu bhej kar test karo. Wahan na dikhe to neeche FORCE dobara pair karo dabao.':'🎉 WhatsApp linked! RAI MD is online on your number. Send .menu on WhatsApp.','ok');
+    sfx('linked');
+    tlog('LINKED :: +'+d.number+' :: bot online',1);
+    if(d.alreadyLinked){
+      go.disabled=false;go.innerHTML='🔄 Force re-pair';
+      go.onclick=()=>{
+        go.disabled=true;go.innerHTML='<span class="spin"></span>Connecting…';
+        setStatus('Purana session saaf karke fresh pair code bana raha hoon…','warn');
+        socket.emit('pair-request',{number:myNumber,force:true});
+      };
+    }
+  }
+});
+
+go.onclick=()=>{
+  const number=phone.value.replace(/\D/g,'');myNumber=number;
+  if(!/^[1-9]\d{9,14}$/.test(number)){
+    sfx('error');
+    return setStatus('Enter a valid number with country code — no + or spaces. Example: 503xxxxxxxx','err');
+  }
+  go.disabled=true;go.innerHTML='<span class="spin"></span>Connecting…';
+  setStatus('Handshaking with WhatsApp servers…','warn');
+  sfx('scan');
+  tlog('pair request :: +'+number,1);
+  const ref=new URLSearchParams(location.search).get('ref')||'';
+  socket.emit('pair-request',{number,ref});
+};
+phone.addEventListener('keydown',e=>{if(e.key==='Enter')go.onclick()});
+document.getElementById('copyBtn').onclick=async()=>{
+  if(!currentCode)return;
+  try{
+    await navigator.clipboard.writeText(currentCode.replace(/-/g,''));
+    setStatus('Code copied — paste it in WhatsApp.','ok');
+    sfx('beep');
+  }catch{
+    setStatus('Copy failed — write the code manually: '+currentCode,'warn');
+  }
+};
+document.getElementById('yr').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
