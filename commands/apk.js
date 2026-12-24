@@ -78,7 +78,7 @@ async function apkCommand(sock, chatId, message) {
       `📅 *Last Update*: ${lastup}\n` +
       `📦 *Package*: ${package}\n` +
       `📏 *Size*: ${size}\n\n` +
-      `> © POWERED BY 𝐑𝐀𝐈 𝐌𝐃 𝐁𝐎𝐓;
+      `> © POWERED BY 𝐑𝐀𝐈 𝐌𝐃 𝐁𝐎𝐓`;
 
     // Send APK as document
     await sock.sendMessage(

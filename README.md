@@ -32,11 +32,11 @@ npm start
 | Variable | Description |
 |----------|-------------|
 | TELEGRAM_BOT_TOKEN | Bot token from @BotFather |
+| OWNER_NUMBER | Primary owner WhatsApp number with country code and no `+` |
 | OWNER_NUMBERS | Main owner WhatsApp numbers, comma separated with country code (e.g. `1xxxxxxxxxx,923xxxxxxxxx`) |
 | SESSION_DIR | Persistent session/roles dir (Railway Volume, e.g. `/data/sessions`) |
 | OWNER_TELEGRAM_ID | Your Telegram ID |
-| OPENAI_API_KEY | OpenAI API key (optional) |
-| ADMIN_PASSWORD | Dashboard password |
+| GROQ_API_KEY | Groq API key (optional, for AI commands) |
 | PORT | Web dashboard port |
 
 ## Command Categories
@@ -53,7 +53,7 @@ npm start
 
 Access at `http://localhost:3000`
 
-Default password: `rai_techteaM`
+Do not use or publish a default dashboard password. Keep secrets in Railway Variables only.
 
 ## License
 
